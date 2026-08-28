@@ -19,6 +19,10 @@ export default function MapSearch() {
 
   // 좋아요 수 로드
   useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     (async () => {
       const { data } = await supabase
@@ -61,21 +65,25 @@ export default function MapSearch() {
         ...prev,
         [place.id]: Math.max((prev[place.id] || 1) - 1, 0),
       }));
-      await supabase
-        .from("place_likes")
-        .delete()
-        .eq("place_id", place.id)
-        .eq("user_session", getSessionId());
+      if (supabase) {
+        await supabase
+          .from("place_likes")
+          .delete()
+          .eq("place_id", place.id)
+          .eq("user_session", getSessionId());
+      }
     } else {
       setLiked((prev) => ({ ...prev, [place.id]: true }));
       setLikes((prev) => ({
         ...prev,
         [place.id]: (prev[place.id] || 0) + 1,
       }));
-      await supabase.from("place_likes").insert({
-        place_id: place.id,
-        user_session: getSessionId(),
-      });
+      if (supabase) {
+        await supabase.from("place_likes").insert({
+          place_id: place.id,
+          user_session: getSessionId(),
+        });
+      }
     }
   }
 
